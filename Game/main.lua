@@ -1,7 +1,6 @@
-function love.load()
-  --love.window.setFullscreen(true)
-  love.window.setTitle("Untitled Idle Game")
-  love.window.setMode(800, 600)
+function love.load(arg)
+  if arg[#arg] == "-debug" then require("mobdebug").start() end
+  
   mainFont = love.graphics.newFont("fonts/minecraft.ttf", 20)
   
   --ui
@@ -9,8 +8,12 @@ function love.load()
   score.ammount = 0
   score.strenght = 0
   
-  animatronics = {}
-  animatronics.freddy = 0
+  freddy = {}
+  freddy.name = "freddy"
+  freddy.cost = 10
+  freddy.ammount = 0
+  freddy.sprite = love.graphics.newImage("sprites/freddyHeadSprite.png")
+  
   
   
   level = {}
@@ -35,6 +38,7 @@ end
 
   function selectedMain()
     --reactive pizza
+    love.graphics.setColor(255,255,255)
     love.graphics.draw(pizza.sprite,pizza.posX, pizza.posY)
     pizzaHurtbox(mouse.currentX, mouse.currentY)
     
@@ -43,17 +47,33 @@ end
     love.graphics.print(score.ammount, 200, 300)
 end
   function selectedCameras()
+    love.graphics.setColor(255,255,255)
+    
     scenarioButtons(mouse.currentX, mouse.currentY)
     love.graphics.print(score.ammount, 750, 20)
     
+    animatronicRectangle(165, 100, 500, 450, freddy.name, freddy.ammount, freddy.sprite)
     
     
 end
   function selectedMinigames()
+    love.graphics.setColor(255,255,255)
    scenarioButtons(mouse.currentX, mouse.currentY) 
 end
 
+function animatronicRectangle(x, y, w, h, animatronic, ammount, sprite)
+  
+  love.graphics.rectangle("fill", x, y, w, h)
+  love.graphics.setColor(0,0,1)
+  love.graphics.rectangle("fill", x + 5, y - 5 + 400, w - 10, h - 400)
+  
+  --love.graphics.setColor(1,0,0)
+  -- love.graphics.rectangle("fill", x + 20, y + 25, w - 300, h - 250)
+  
+  love.graphics.setColor(255,255,255)
+  love.graphics.draw(sprite, x + 20, y + 27, 0, 3.2,3.2)
 
+end
 
 function scenarioButtons(x, y)
 if level.main == 1 then
@@ -110,8 +130,7 @@ function pizzaHurtbox(x, y)
       if y < pizza.posY + 60 and y > pizza.posY - 1 then
       if x > pizza.posX - 5 and x < pizza.posX + 55 then
       
-    
-     love.graphics.draw(pizza.sprite_Clicked,pizza.posX, pizza.posY)
+     love.graphics.draw(pizza.sprite_Clicked, pizza.clickedPosX, pizza.clickedPosY, 0, 1.1,1.1)
      pizzaClick(x, y)
     
   end
@@ -131,6 +150,8 @@ end
   pizza = {}
   pizza.posX = 380
   pizza.posY = 270
+  pizza.clickedPosX = 377
+  pizza.clickedPosY = 267
   pizza.pi = 40
   pizza.sprite = love.graphics.newImage("sprites/pizza.png")
   pizza.sprite_Clicked = love.graphics.newImage("sprites/pizza_Clicked.png")
@@ -219,7 +240,7 @@ function love.draw()
   end
   
   love.graphics.setFont(mainFont)
-  
+  love.graphics.setColor(0,255,0)
   -- these are the mouse coords in case i need them (remember to remove once done to post the game)
   love.graphics.print("currentX = " .. mouse.currentX, 650, 490)
   love.graphics.print("currentY = " .. mouse.currentY, 650, 520)
